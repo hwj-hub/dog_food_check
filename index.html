@@ -277,6 +277,21 @@ footer{text-align:center;font-size:12px;font-weight:600;color:var(--muted);paddi
   padding:11px 16px;border-radius:12px;background:#1f1b24;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
   box-shadow:0 10px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+/* ── 카카오톡 공유 ── */
+.btn.kko{border:0;background:#fee500;color:#191919}
+.btn.kko:hover{background:#f7dc00}
+.btn.kko svg{width:19px;height:19px;flex:none}
+.kkh{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.tact{margin:0 0 12px}
+/* ── 앱 안에서 크롬으로 옮기는 창 ── */
+#iaModal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(16,28,20,.72)}
+body.ia-lock{overflow:hidden}
+.iasheet{width:100%;max-width:380px;max-height:100%;overflow:auto;padding:24px 20px 14px;border-radius:20px;background:var(--card);color:var(--fg);text-align:center}
+.iasheet h2{display:block;margin:0 0 8px;font-size:20px;line-height:1.4;text-wrap:balance}
+.iasheet p{margin:0 0 16px;font-size:14.5px;line-height:1.65;text-wrap:pretty}
+.iasheet .btn{width:100%;margin:0 0 8px}
+.iasheet .btn.pri{min-height:54px;font-size:16.5px}
+.iastay{font:inherit;font-size:13.5px;font-weight:700;min-height:44px;padding:0 12px;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -331,7 +346,8 @@ footer{text-align:center;font-size:12px;font-weight:600;color:var(--muted);paddi
     <ul class="tipl" id="how"></ul>
     <h3 class="hw">조심할 점</h3>
     <ul class="tipl" id="warn"></ul>
-    <div class="actions gap"><button class="btn pri" id="bSave" type="button">⬇️ 그림 저장</button><button class="btn" id="bShare" type="button">링크 보내기</button></div>
+    <div class="actions gap"><button class="btn pri" id="bSave" type="button">⬇️ 그림 저장</button><button class="btn kko" id="bKko" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5 0 .9.1 1.4.1 5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>카카오톡 공유</button><button class="btn" id="bShare" type="button">링크 보내기</button></div>
+    <p class="kkh" id="kkoHow"></p>
   </section>
 
   <!-- 광고 자리 ③ 저장 완료 카드 · 300×250 — 그림을 저장한 뒤에만 본문에 펼친다(화면을 덮지 않는다) -->
@@ -364,8 +380,9 @@ footer{text-align:center;font-size:12px;font-weight:600;color:var(--muted);paddi
 
   <!-- ══════════ 음식표 ══════════ -->
   <section class="card" id="tableCard">
-    <h2>한눈에 보는 음식표<button class="mini" id="bTable" type="button">⬇️ 표 그림 저장</button></h2>
+    <h2>한눈에 보는 음식표</h2>
     <p class="lsub" id="tbSub"></p>
+    <div class="actions tact"><button class="btn" id="bTable" type="button">⬇️ 표 그림 저장</button><button class="btn kko" id="bKkoT" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5 0 .9.1 1.4.1 5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>카카오톡 공유</button></div>
     <div class="chips" id="cGrp" role="group" aria-label="음식 갈래"></div>
     <div id="tbl"></div>
   </section>
@@ -465,6 +482,13 @@ footer{text-align:center;font-size:12px;font-weight:600;color:var(--muted);paddi
 <!-- 광고 자리 ④ 하단 오버형 · 320×50 — 아래쪽 안내 글을 읽는 구간에서만 올라온다 -->
 <div id="anchor"><span class="amk">광고</span><div class="ad-slot" id="ad-anchor"></div>
   <button class="axl" id="anchorX" type="button" aria-label="광고 닫기">✕</button></div>
+<!-- 앱 안(네이버 앱 등)에서 크롬으로 옮기는 창 -->
+<div id="iaModal" class="hide" role="dialog" aria-modal="true" aria-labelledby="iaH" aria-describedby="iaP">
+  <div class="iasheet"><h2 id="iaH"></h2><p id="iaP"></p>
+    <button class="btn pri" id="iaGo2" type="button"></button>
+    <button class="btn" id="iaCopy" type="button">주소 복사</button>
+    <button class="iastay" id="iaStay" type="button">여기서 음식만 찾아볼게요</button></div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
@@ -916,8 +940,8 @@ async function savePic(kind) {
    인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
 
    앱 안 화면은 OS 가 주는 WebView 라 blob: 내려받기가 막혀 있다. 음식 찾기는 그대로 된다.
-     ① 그림 저장은 blob: 대신 data: 주소로 시도한다
-     ② 윗머리 띠와 완료 카드에서 다른 브라우저로 넘긴다. 아이폰은 사파리를 강제로 열 수 없어 주소 복사로 간다
+     ① 네이버 앱에서는 열자마자 크롬으로 옮긴다(안드로이드는 저절로, 아이폰은 단추로)
+     ② 그대로 남으면 그림 저장은 blob: 대신 data: 주소로 시도하고, 공유는 크롬으로 옮기는 창을 띄운다
    ════════════════════════════════════════════════════════════ */
 const UA = navigator.userAgent || '';
 const IA = {
@@ -931,23 +955,32 @@ IA.on = IA.naver || IA.kakao || IA.line ||
   /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
   (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
 
+/* 옮겨 갈 주소 — 고른 음식·몸무게가 처음과 달라졌으면 그대로 싣는다. 안 바꿨으면 원래 주소(크롬에 남은 몸무게를 덮지 않게) */
+let hash0 = null;
+const moveUrl = () => hash0 === null || hashNow() === hash0 ? location.href : baseUrl() + hashNow();
 /* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
 function externalUrl() {
-  const url = location.href;
+  const url = moveUrl();
   if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
-  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  if (IA.line) { const p = url.split('#'); return p[0] + (p[0].indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1' + (p[1] ? '#' + p[1] : ''); }
   /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
   if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
     '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
-  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 아이폰 크롬이 스스로 등록해 둔 주소. 크롬이 없으면 아무 일도 없어 주소 복사를 함께 해 둔다 */
+  if (IA.ios) return url.replace(/^http/i, 'googlechrome');
+  return '';
 }
 function copyAddr(guide) {
-  const url = location.href;
-  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  const url = moveUrl();
+  const done = () => toast(guide ? '크롬이 안 열리면 사파리에 붙여 넣으세요. 주소는 복사해 두었어요.' : '주소를 복사했어요. 크롬이나 사파리에 붙여 넣으세요.', 5200);
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
   } catch (e) { /* 아래로 */ }
   fallbackCopy(url, done);
+}
+function goExternal() {
+  if (IA.ios && !IA.kakao && !IA.line) copyAddr(true);
+  const u = externalUrl(); if (u) location.href = u; else copyAddr();
 }
 function fallbackCopy(text, done) {
   const t = document.createElement('textarea');
@@ -971,30 +1004,51 @@ function downloadInApp(blob, name) {
   fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
   fr.readAsDataURL(blob);
 }
+/* 크롬으로 옮기는 창 — 네이버 앱에서는 열자마자, 다른 앱에서는 공유를 눌렀을 때 뜬다. 음식 찾기는 앱 안에서도 되므로 「그냥 볼게요」를 남긴다 */
+const IAM = {
+  key: 'dog_food_check.iastay',
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return '1'; } },   /* 기억을 못 하면 저절로 여는 일은 하지 않는다(되돌아오기를 되풀이하지 않게) */
+  set(k) { try { sessionStorage.setItem(k, '1'); } catch (e) { /* 무시 */ } },
+  open(title, text) {
+    $('iaH').textContent = title; $('iaP').textContent = text;
+    $('iaModal').classList.remove('hide'); document.body.classList.add('ia-lock'); document.querySelector('.wrap').inert = true; $('iaGo2').focus();
+  },
+  close() { $('iaModal').classList.add('hide'); document.body.classList.remove('ia-lock'); document.querySelector('.wrap').inert = false; AD.init(); },
+  /* 네이버 앱(블로그 글의 링크를 눌렀을 때 뜨는 화면). 안드로이드는 단추를 누르지 않아도 크롬을 한 번 불러 본다 */
+  start() {
+    hash0 = hashNow();
+    if (!IA.naver || window.top !== window || this.get(this.key)) return;   /* 글 속에 넣은 판에서는 창 대신 윗머리 띠만(읽던 글이 튀지 않게) */
+    const auto = IA.android && !this.get('dog_food_check.iaauto');
+    this.open(auto ? '크롬으로 여는 중이에요' : '크롬에서 열어 주세요',
+      auto ? '크롬이 저절로 열리지 않으면 아래 단추를 눌러 주세요. 네이버 앱 안에서는 그림 저장과 카카오톡 공유가 안 될 수 있어요.'
+        : IA.ios ? '네이버 앱 안에서는 그림 저장과 카카오톡 공유가 안 될 수 있어요. 크롬이 없으면 주소를 복사해 사파리에 붙여 넣으세요.'
+          : '네이버 앱 안에서는 그림 저장과 카카오톡 공유가 안 될 수 있어요.');
+    if (auto) { this.set('dog_food_check.iaauto'); location.href = externalUrl(); }
+  }
+};
 function initInApp() {
   if (!IA.on) return;
   const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
-  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  const iosChrome = IA.ios && !IA.kakao && !IA.line;
   /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
-     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
-  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 와 아이폰 googlechrome:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chrome = iosChrome || (IA.android && !IA.kakao && !IA.line);
 
   document.body.classList.add('inapp');
   $('iaMsg').textContent = app + ' 안에서는 그림 저장이 안 될 수 있어요.';
   $('doneInapp').classList.remove('hide');
 
-  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  const label = chrome ? '크롬에서 열기' : '다른 브라우저로 열기';
   $('iaGo').textContent = label;
-  $('doneGo').textContent = label;
-  $('iaSub').textContent = copyOnly
-    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+  $('doneGo').textContent = label; $('iaGo2').textContent = label;
+  $('iaSub').textContent = iosChrome
+    ? '크롬이 없으면 복사된 주소를 사파리에 붙여 넣으세요.'
     : '음식 찾기는 그대로 돼요. 저장이 안 되면 브라우저를 옮겨 주세요.';
 
   /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다 */
   let hidden = false;
   try { hidden = sessionStorage.getItem('dog_food_check.iahide') === '1'; } catch (e) { /* 무시 */ }
   if (hidden) document.body.classList.remove('inapp');
-  /* 음식 찾기는 앱 안에서도 된다 — 막는 창은 띄우지 않는다 */
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -1123,9 +1177,72 @@ const WORK_CARDS = ['stageCard', 'toxCard', 'tableCard', 'dayCard', 'doneCard'];
 const DONE = { show: (title, msg, steps) => AD.done(title, msg, steps), hide: () => AD.hideDone() };
 
 /* ════════════════════════════════════════════════════════════
+   카카오톡 공유 — 저장하는 그림(음식 카드 · 음식표) 그 자체를 대화방으로 보낸다
+   · 휴대폰 : 공유 창에 그림 파일을 넘긴다 → 카카오톡을 고르면 사진으로 간다
+   · PC     : 그림을 클립보드에 복사한다 → 대화방에 붙여 넣는다
+   · 앱 안  : 공유 창이 없으면 크롬으로 옮기는 창을 띄운다
+   · 카카오 키·로그인·서버가 필요 없고, 그림은 이 기기 밖 어디에도 올리지 않는다
+   · 공유 창은 「누른 직후」에만 열린다 → 그림을 미리 만들어 둔다(단추가 보일 때, 손이 닿을 때)
+   ════════════════════════════════════════════════════════════ */
+const PASTE = /Mac/i.test(UA) ? '⌘V' : 'Ctrl+V';
+const KSH = {
+  kept: {},
+  now: kind => kind + JSON.stringify([kind === 'food' ? ST.f : '', ST.kg, ST.life]),
+  name: kind => kind === 'table' ? 'dog_food_table.png' : 'dog_food_' + ST.f + '.png',
+  prep(kind) {
+    const sig = this.now(kind), old = this.kept[kind];
+    if (old && old.sig === sig) return old.job;
+    const it = { sig, blob: null };
+    it.job = (kind === 'table' ? cardTable() : cardFood()).then(canvasBlob).then(b => {
+      if (this.now(kind) !== sig && this.kept[kind] === it) this.kept[kind] = null;   /* 그리는 사이에 몸무게가 바뀌었으면 버린다 */
+      it.blob = b; return b;
+    });
+    it.job.catch(() => { if (this.kept[kind] === it) this.kept[kind] = null; });
+    this.kept[kind] = it; return it.job;
+  },
+  touch: () => window.matchMedia('(pointer:coarse)').matches,
+  canSend() {
+    try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; }
+  },
+  async click(kind) {
+    const name = this.name(kind), what = kind === 'table' ? '음식표 그림을' : '음식 카드 그림을';
+    if (IA.on && !this.canSend()) { IAM.open('카카오톡으로 보내려면 밖에서 열어 주세요', '앱 안에서는 그림을 보낼 수 없어요. 고른 음식과 몸무게는 그대로 옮겨 가니, 열린 화면에서 카카오톡 공유를 한 번 더 눌러 주세요.'); return; }
+    if (this.touch()) {
+      if (this.canSend()) {
+        const b = await this.prep(kind);
+        try { await navigator.share({ files: [new File([b], name, { type: 'image/png' })] }); return; }
+        catch (e) {
+          if (e && e.name === 'AbortError') return;                                  /* 사용자가 닫음 */
+          if (e && e.name === 'NotAllowedError') { toast('그림이 준비됐어요. 한 번 더 눌러 주세요.', 3600); return; }
+        }
+      }
+    } else if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': this.prep(kind) })]);
+        toast(what + ' 복사했어요. 카카오톡 대화방에 붙여 넣으세요(' + PASTE + ').', 5200); return;
+      } catch (e) { /* 저장으로 넘어간다 */ }
+    }
+    download(await this.prep(kind), name);
+    toast('그림으로 저장했어요. 카카오톡 대화방에서 사진으로 보내 주세요.', 4600);
+  }
+};
+function initShare() {
+  $('kkoHow').textContent = KSH.touch() ? '카카오톡 공유는 결과 그림을 사진으로 보내요. 공유 창에서 카카오톡을 고르세요.' : '카카오톡 공유를 누르면 결과 그림이 복사돼요. 대화방에 ' + PASTE + '로 붙여 넣으세요.';
+  [['bKko', 'food'], ['bKkoT', 'table']].forEach(([id, kind]) => {
+    const b = $(id), ready = () => { if (!document.body.classList.contains('ia-lock')) KSH.prep(kind).catch(() => { /* 누를 때 다시 */ }); };
+    b.addEventListener('pointerdown', ready);
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await KSH.click(kind); } catch (e) { toast('그림을 만들지 못했어요. 다시 눌러 주세요.', 3600); (window.__errs = window.__errs || []).push(String(e)); }
+      b.disabled = false;
+    });
+    if (window.IntersectionObserver && KSH.touch()) new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) ready(); }).observe(b);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
    시작
    ════════════════════════════════════════════════════════════ */
-function goExternal() { const u = externalUrl(); if (u) location.href = u; else copyAddr(true); }
 const onChip = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('.chip,.ft'); if (b) fn(b.dataset.k); });
 function init() {
   initInApp();
@@ -1164,10 +1281,11 @@ function init() {
   $('txN').addEventListener('input', e => { const v = Math.round(+e.target.value), m = TOX.find(t => t.k === TX.k).max; if (v >= 1 && v <= m) { TX.n = v; const p = e.target.value; drawTox(); e.target.value = p; } });
   $('txN').addEventListener('change', e => setN(+e.target.value));
   $('vetCopy').addEventListener('click', () => copyText($('vet').textContent, '말할 내용을 복사했어요.'));
-  $('bSave').addEventListener('click', () => savePic('food')); $('bTable').addEventListener('click', () => savePic('table')); $('bShare').addEventListener('click', shareNow);
+  $('bSave').addEventListener('click', () => savePic('food')); $('bTable').addEventListener('click', () => savePic('table')); $('bShare').addEventListener('click', shareNow); initShare();
   window.addEventListener('hashchange', () => { if (readHash()) drawAll(); });
 
   $('iaGo').addEventListener('click', goExternal); $('doneGo').addEventListener('click', goExternal);
+  $('iaGo2').addEventListener('click', goExternal); $('iaCopy').addEventListener('click', () => copyAddr()); $('iaStay').addEventListener('click', () => { IAM.set(IAM.key); IAM.close(); });
   $('doneX').addEventListener('click', () => DONE.hide());
   $('iaX').addEventListener('click', () => { document.body.classList.remove('inapp'); try { sessionStorage.setItem('dog_food_check.iahide', '1'); } catch (e) { /* 무시 */ } });
 
@@ -1179,7 +1297,8 @@ function init() {
   document.addEventListener('focusin', adSync);
   document.addEventListener('focusout', () => setTimeout(adSync, 60));
   $('anchorX').addEventListener('click', () => { AD.closed = true; AD.sync(); });
-  AD.init();
+  IAM.start();
+  if (!document.body.classList.contains('ia-lock')) AD.init();   /* 옮겨 갈 화면 뒤에서 광고를 부르지 않는다 */
 }
 window.addEventListener('error', e => { (window.__errs = window.__errs || []).push(String(e.message)); });
 init();
